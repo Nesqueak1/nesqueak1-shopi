@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | Nesqueak1 Shop</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0f; --bg-secondary: #111118; --bg-card: #16161f; --bg-hover: #1e1e2a;
+            --text: #e8e8f0; --text-secondary: #8a8a9e; --text-muted: #5a5a6e;
+            --accent: #3b82f6; --accent-light: #60a5fa; --accent-glow: rgba(59,130,246,0.3);
+            --border: #1f1f2e; --border-light: #2a2a3e;
+            --success: #22c55e; --warning: #f59e0b; --error: #ef4444;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; }
+
+        .login-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 2rem; }
+        .login-box {
+            background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px;
+            padding: 3rem; width: 100%; max-width: 400px; text-align: center;
+        }
+        .login-box h1 { font-family: 'Space Grotesk', sans-serif; font-size: 1.8rem; margin-bottom: 0.5rem; }
+        .login-box p { color: var(--text-secondary); margin-bottom: 2rem; }
+        .login-input {
+            width: 100%; padding: 0.9rem 1rem; margin-bottom: 1rem; border-radius: 12px;
+            border: 1px solid var(--border); background: var(--bg); color: var(--text);
+            font-size: 1rem; font-family: 'Inter', sans-serif;
+        }
+        .login-input:focus { outline: none; border-color: var(--accent); }
+        .login-btn {
+            width: 100%; padding: 0.9rem; background: var(--accent); color: white; border: none;
+            border-radius: 12px; font-weight: 600; font-size: 1rem; cursor: pointer; transition: all 0.3s;
+        }
+        .login-btn:hover { background: var(--accent-light); }
+        .login-error { color: var(--error); margin-top: 1rem; font-size: 0.9rem; display: none; }
+
+        .admin-dashboard { display: none; }
+        .admin-header {
+            background: var(--bg-card); border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center;
+        }
+        .admin-header h2 { font-family: 'Space Grotesk', sans-serif; }
+        .logout-btn {
+            padding: 0.5rem 1rem; background: var(--bg-hover); color: var(--text); border: 1px solid var(--border);
+            border-radius: 8px; cursor: pointer; font-weight: 500; transition: all 0.3s;
+        }
+        .logout-btn:hover { border-color: var(--error); color: var(--error); }
+        .admin-content { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; }
+        .stat-card h3 { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem; }
+        .stat-card .stat-value { font-size: 2rem; font-weight: 700; color: var(--accent); }
+
+        .section { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; }
+        .section h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem; }
+
+        .form-row { display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
+        .form-group { flex: 1; min-width: 150px; }
+        .form-group label { display: block; margin-bottom: 0.4rem; font-size: 0.85rem; color: var(--text-secondary); font-weight: 500; }
+        .form-group input, .form-group select {
+            width: 100%; padding: 0.6rem 0.8rem; border-radius: 8px; border: 1px solid var(--border);
+            background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif;
+        }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--accent); }
+        .btn {
+            padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-hover);
+            color: var(--text); cursor: pointer; font-weight: 500; transition: all 0.3s; font-size: 0.85rem;
+        }
+        .btn:hover { border-color: var(--accent); }
+        .btn-primary { background: var(--accent); color: white; border-color: var(--accent); }
+        .btn-primary:hover { background: var(--accent-light); }
+        .btn-danger { background: var(--error); color: white; border-color: var(--error); }
+        .btn-danger:hover { background: #dc2626; }
+
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table th, .data-table td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+        .data-table th { color: var(--text-secondary); font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .data-table td { font-size: 0.9rem; }
+        .data-table tr:hover { background: var(--bg-hover); }
+        .badge { padding: 0.2rem 0.6rem; border-radius: 50px; font-size: 0.75rem; font-weight: 600; }
+        .badge-success { background: rgba(34,197,94,0.2); color: var(--success); }
+        .badge-error { background: rgba(239,68,68,0.2); color: var(--error); }
+        code { background: var(--bg); padding: 0.2rem 0.5rem; border-radius: 4px; font-family: monospace; font-size: 0.9rem; }
+
+        .toast { position: fixed; bottom: 2rem; right: 2rem; background: var(--bg-card); border: 1px solid var(--accent); border-radius: 12px; padding: 1rem 1.5rem; color: var(--text); font-weight: 500; z-index: 5000; transform: translateY(100px); opacity: 0; transition: all 0.4s; }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .empty-state { text-align: center; color: var(--text-secondary); padding: 2rem; }
+    </style>
+</head>
+<body>
+    <div class="login-screen" id="loginScreen">
+        <div class="login-box">
+            <h1>🔐 Panel Admina</h1>
+            <p>Nesqueak1 Shop</p>
+            <input type="password" class="login-input" id="adminPassword" placeholder="Wpisz hasło..." onkeypress="if(event.key==='Enter')login()">
+            <button class="login-btn" onclick="login()">Zaloguj się</button>
+            <div class="login-error" id="loginError">❌ Nieprawidłowe hasło!</div>
+        </div>
+    </div>
+
+    <div class="admin-dashboard" id="adminDashboard">
+        <div class="admin-header">
+            <h2>📊 Nesqueak1 Shop - Panel Admina</h2>
+            <div style="display:flex;gap:1rem;align-items:center;">
+                <a href="index.html" style="color:var(--text-secondary);text-decoration:none;font-size:0.9rem;">← Sklep</a>
+                <button class="logout-btn" onclick="logout()">Wyloguj</button>
+            </div>
+        </div>
+        <div class="admin-content">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Wszystkie zamówienia</h3>
+                    <div class="stat-value" id="totalOrders">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Przychód</h3>
+                    <div class="stat-value" id="totalRevenue">0 zł</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Aktywne kody</h3>
+                    <div class="stat-value" id="activeCodes">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Wykorzystane kody</h3>
+                    <div class="stat-value" id="usedCodes">0</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>🎫 Generuj nowe kody rabatowe</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Typ rabatu</label>
+                        <select id="codeType">
+                            <option value="percent">Procentowy (%)</option>
+                            <option value="fixed">Kwotowy (zł)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Wartość</label>
+                        <input type="number" id="codeValue" placeholder="np. 10" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Ilość kodów</label>
+                        <input type="number" id="codeCount" placeholder="np. 5" min="1" max="50" value="1">
+                    </div>
+                    <div class="form-group" style="display:flex;align-items:flex-end;">
+                        <button class="btn btn-primary" onclick="generateCodes()">Generuj kody</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>📋 Lista kodów rabatowych</h3>
+                <div style="overflow-x:auto;">
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Kod</th><th>Typ</th><th>Wartość</th><th>Status</th><th>Utworzono</th><th>Akcje</th></tr>
+                        </thead>
+                        <tbody id="codesTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>🛒 Zamówienia</h3>
+                <div style="overflow-x:auto;">
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>ID</th><th>Email</th><th>Produkty</th><th>Kwota</th><th>Token</th><th>Data</th></tr>
+                        </thead>
+                        <tbody id="ordersTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const ADMIN_PASSWORD = 'LubiePomidory73';
+
+        if (localStorage.getItem('adminLoggedIn') === 'true') showDashboard();
+
+        function login() {
+            if (document.getElementById('adminPassword').value === ADMIN_PASSWORD) {
+                localStorage.setItem('adminLoggedIn', 'true');
+                showDashboard();
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+            }
+        }
+        function logout() { localStorage.removeItem('adminLoggedIn'); location.reload(); }
+        function showDashboard() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('adminDashboard').style.display = 'block';
+            loadData();
+        }
+
+        function loadData() {
+            const codes = JSON.parse(localStorage.getItem('promoCodes') || '[]');
+            const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+            renderCodes(codes);
+            renderOrders(orders);
+            document.getElementById('totalOrders').textContent = orders.length;
+            document.getElementById('totalRevenue').textContent = orders.reduce((sum, o) => sum + (o.total || 0), 0).toFixed(2) + ' zł';
+            document.getElementById('activeCodes').textContent = codes.filter(c => !c.used).length;
+            document.getElementById('usedCodes').textContent = codes.filter(c => c.used).length;
+        }
+
+        function renderCodes(codes) {
+            const tbody = document.getElementById('codesTableBody');
+            if (codes.length === 0) { tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Brak kodów</td></tr>'; return; }
+            tbody.innerHTML = codes.map(c => `
+                <tr>
+                    <td><code>${c.code}</code></td>
+                    <td>${c.type === 'percent' ? 'Procentowy' : 'Kwotowy'}</td>
+                    <td>${c.type === 'percent' ? c.value + '%' : c.value + ' zł'}</td>
+                    <td><span class="badge ${c.used ? 'badge-error' : 'badge-success'}">${c.used ? 'Wykorzystany' : 'Aktywny'}</span></td>
+                    <td>${c.createdAt ? new Date(c.createdAt).toLocaleDateString('pl-PL') : '-'}</td>
+                    <td>${!c.used ? `<button class="btn btn-danger" onclick="deleteCode('${c.code}')">Usuń</button>` : '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderOrders(orders) {
+            const tbody = document.getElementById('ordersTableBody');
+            if (orders.length === 0) { tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Brak zamówień</td></tr>'; return; }
+            tbody.innerHTML = orders.slice().reverse().map(o => `
+                <tr>
+                    <td><code>${o.id?.slice(-8) || 'N/A'}</code></td>
+                    <td>${o.email || '-'}</td>
+                    <td>${(o.items || []).map(i => i.productName).join(', ') || '-'}</td>
+                    <td>${o.total ? o.total.toFixed(2) + ' zł' : '-'}</td>
+                    <td><code style="font-size:0.75rem;">${o.downloadToken || '-'}</code></td>
+                    <td>${o.createdAt ? new Date(o.createdAt).toLocaleString('pl-PL') : '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        function generateCodes() {
+            const type = document.getElementById('codeType').value;
+            const value = parseFloat(document.getElementById('codeValue').value);
+            const count = parseInt(document.getElementById('codeCount').value) || 1;
+            if (!value || value <= 0) { showToast('❌ Podaj prawidłową wartość!'); return; }
+            const newCodes = [];
+            for (let i = 0; i < Math.min(count, 50); i++) {
+                newCodes.push({
+                    code: 'NESQ-' + Math.random().toString(36).substring(2, 6).toUpperCase() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase(),
+                    type, value, used: false, createdAt: new Date().toISOString()
+                });
+            }
+            const existing = JSON.parse(localStorage.getItem('promoCodes') || '[]');
+            localStorage.setItem('promoCodes', JSON.stringify([...existing, ...newCodes]));
+            showToast(`✅ Wygenerowano ${newCodes.length} kodów!`);
+            loadData();
+            document.getElementById('codeValue').value = '';
+            document.getElementById('codeCount').value = '1';
+        }
+
+        function deleteCode(code) {
+            if (!confirm('Czy na pewno chcesz usunąć ten kod?')) return;
+            const codes = JSON.parse(localStorage.getItem('promoCodes') || '[]');
+            localStorage.setItem('promoCodes', JSON.stringify(codes.filter(c => c.code !== code)));
+            showToast('🗑️ Kod usunięty');
+            loadData();
+        }
+
+        function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000); }
+    </script>
+</body>
+</html>

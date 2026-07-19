@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zamówienie zrealizowane | Nesqueak1 Shop</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0f; --bg-card: #16161f; --text: #e8e8f0;
+            --text-secondary: #8a8a9e; --text-muted: #5a5a6e;
+            --accent: #3b82f6; --accent-light: #60a5fa; --accent-glow: rgba(59,130,246,0.3);
+            --border: #1f1f2e; --success: #22c55e; --warning: #f59e0b; --error: #ef4444;
+        }
+        [data-theme="light"] {
+            --bg: #f8f9fc; --bg-card: #ffffff; --text: #1a1a2e;
+            --text-secondary: #5a5a6e; --text-muted: #8a8a9e;
+            --accent: #2563eb; --accent-light: #3b82f6; --accent-glow: rgba(37,99,235,0.15);
+            --border: #d1d5e0;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text);
+            min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            padding: 2rem; transition: background 0.4s, color 0.4s;
+        }
+        .success-container {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 24px; padding: 3rem; width: 100%; max-width: 600px;
+            text-align: center; animation: fadeInUp 0.6s ease;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .success-icon { font-size: 5rem; margin-bottom: 1rem; }
+        .success-container h1 {
+            font-family: 'Space Grotesk', sans-serif; font-size: 2rem;
+            margin-bottom: 0.5rem; color: var(--success);
+        }
+        .success-container > p { color: var(--text-secondary); margin-bottom: 2rem; }
+        .order-details {
+            background: var(--bg); border: 1px solid var(--border);
+            border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; text-align: left;
+        }
+        .order-details h3 { font-family: 'Space Grotesk', sans-serif; margin-bottom: 1rem; font-size: 1.1rem; }
+        .order-item { display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+        .order-item:last-child { border-bottom: none; }
+        .order-total { display: flex; justify-content: space-between; padding-top: 0.75rem; margin-top: 0.5rem; border-top: 2px solid var(--border); font-weight: 700; font-size: 1.1rem; }
+        .download-section {
+            background: linear-gradient(135deg, rgba(59,130,246,0.1), rgba(59,130,246,0.05));
+            border: 2px dashed var(--accent); border-radius: 16px;
+            padding: 2rem; margin-bottom: 2rem;
+        }
+        .download-section h3 { font-family: 'Space Grotesk', sans-serif; margin-bottom: 0.5rem; }
+        .download-section p { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem; }
+        .download-link-box {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 12px; padding: 1rem; display: flex; gap: 0.5rem; align-items: center;
+            margin-bottom: 1rem;
+        }
+        .download-link-box input {
+            flex: 1; background: transparent; border: none; color: var(--text);
+            font-family: monospace; font-size: 0.85rem; outline: none;
+        }
+        .copy-btn {
+            padding: 0.5rem 1rem; background: var(--accent); color: white;
+            border: none; border-radius: 8px; cursor: pointer; font-weight: 600;
+            font-size: 0.85rem; transition: all 0.3s; white-space: nowrap;
+        }
+        .copy-btn:hover { background: var(--accent-light); }
+        .copy-btn.copied { background: var(--success); }
+        .download-btn {
+            display: inline-block; padding: 0.9rem 2rem;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            color: white; border: none; border-radius: 12px;
+            font-weight: 700; font-size: 1rem; cursor: pointer;
+            text-decoration: none; transition: all 0.3s;
+        }
+        .download-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px var(--accent-glow); }
+        .expiry-info {
+            display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+            color: var(--warning); font-size: 0.85rem; margin-top: 1rem;
+        }
+        .reward-section {
+            background: linear-gradient(135deg, rgba(34,197,94,0.1), rgba(34,197,94,0.05));
+            border: 2px dashed var(--success); border-radius: 16px;
+            padding: 1.5rem; margin-bottom: 2rem; display: none;
+        }
+        .reward-section.show { display: block; animation: fadeInUp 0.5s ease; }
+        .reward-section h3 { color: var(--success); font-family: 'Space Grotesk', sans-serif; margin-bottom: 0.5rem; }
+        .reward-code {
+            background: var(--bg-card); border: 2px dashed var(--success);
+            border-radius: 12px; padding: 1rem; font-family: monospace;
+            font-size: 1.3rem; color: var(--success); font-weight: 700;
+            letter-spacing: 2px; margin: 1rem 0;
+        }
+        .back-btn {
+            display: inline-block; padding: 0.7rem 1.5rem;
+            background: var(--bg); color: var(--text-secondary);
+            border: 1px solid var(--border); border-radius: 10px;
+            text-decoration: none; font-weight: 500; transition: all 0.3s;
+        }
+        .back-btn:hover { border-color: var(--accent); color: var(--text); }
+        .loading { color: var(--text-secondary); font-size: 1.1rem; }
+        .error { color: var(--error); }
+    </style>
+</head>
+<body>
+    <div class="success-container" id="successContainer">
+        <div class="loading" id="loadingState">⏳ Wczytywanie zamówienia...</div>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const orderId = urlParams.get('order');
+        const token = urlParams.get('token');
+
+        function loadOrder() {
+            const container = document.getElementById('successContainer');
+            if (!orderId || !token) {
+                container.innerHTML = `
+                    <div class="error">❌ Brak identyfikatora zamówienia.</div>
+                    <br><a href="index.html" class="back-btn">Wróć do sklepu</a>
+                `;
+                return;
+            }
+
+            const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+            const order = orders.find(o => o.id === orderId && o.downloadToken === token);
+
+            if (!order) {
+                container.innerHTML = `
+                    <div class="error">❌ Nie znaleziono zamówienia.</div>
+                    <br><a href="index.html" class="back-btn">Wróć do sklepu</a>
+                `;
+                return;
+            }
+
+            const expiryDate = new Date(Date.now() + 24*60*60*1000).toLocaleString('pl-PL');
+            const downloadUrl = 'https://drive.google.com/drive/folders/TWOJ_FOLDER_ID';
+            const reward = JSON.parse(localStorage.getItem('lastReward') || 'null');
+
+            container.innerHTML = `
+                <div class="success-icon">🎉</div>
+                <h1>Zamówienie opłacone!</h1>
+                <p>Dziękujemy za zakup. Twoje modele są gotowe do pobrania.</p>
+
+                <div class="order-details">
+                    <h3>📋 Szczegóły zamówienia #${order.id.slice(-6)}</h3>
+                    ${order.items.map(item => `
+                        <div class="order-item">
+                            <span>${item.productName} (${item.variantName})</span>
+                            <span style="color:var(--text-secondary)">${item.versionName}</span>
+                        </div>
+                    `).join('')}
+                    <div class="order-total">
+                        <span>Razem:</span>
+                        <span style="color:var(--accent)">${order.total.toFixed(2)} zł</span>
+                    </div>
+                </div>
+
+                <div class="download-section">
+                    <h3>📥 Link do pobrania</h3>
+                    <p>Skopiuj link lub kliknij przycisk poniżej, aby przejść do pobrania.</p>
+                    <div class="download-link-box">
+                        <input type="text" id="downloadLink" value="${downloadUrl}" readonly>
+                        <button class="copy-btn" id="copyBtn" onclick="copyLink()">Kopiuj</button>
+                    </div>
+                    <a href="${downloadUrl}" class="download-btn" target="_blank">📥 Przejdź do pobrania</a>
+                    <div class="expiry-info">
+                        <span>⏰</span>
+                        <span>Link ważny przez 24h (do <strong>${expiryDate}</strong>)</span>
+                    </div>
+                </div>
+
+                <div class="reward-section ${reward ? 'show' : ''}" id="rewardSection">
+                    <h3>🎁 Gratulacje! Wygrałeś rabat!</h3>
+                    <p>Otrzymujesz nagrodę za ten zakup. Użyj kodu przy następnym zamówieniu:</p>
+                    <div class="reward-code">${reward ? reward.code : '---'}</div>
+                    <p style="font-size:0.85rem;color:var(--text-secondary)">
+                        <strong>${reward ? (reward.type==='percent' ? reward.value+'%' : reward.value+' zł') : ''}</strong> 
+                        rabatu na następny zakup! Kod ważny przez 30 dni.
+                    </p>
+                </div>
+
+                <a href="index.html" class="back-btn">← Wróć do sklepu</a>
+            `;
+        }
+
+        function copyLink() {
+            const input = document.getElementById('downloadLink');
+            const btn = document.getElementById('copyBtn');
+            input.select();
+            input.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(input.value).then(() => {
+                btn.textContent = 'Skopiowano!';
+                btn.classList.add('copied');
+                setTimeout(() => { btn.textContent = 'Kopiuj'; btn.classList.remove('copied'); }, 2000);
+            });
+        }
+
+        loadOrder();
+    </script>
+</body>
+</html>

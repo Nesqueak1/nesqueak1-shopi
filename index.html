@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nesqueak1 Shop | Modele Roblox</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0f; --bg-secondary: #111118; --bg-card: #16161f; --bg-hover: #1e1e2a;
+            --text: #e8e8f0; --text-secondary: #8a8a9e; --text-muted: #5a5a6e;
+            --accent: #3b82f6; --accent-light: #60a5fa; --accent-glow: rgba(59,130,246,0.3);
+            --border: #1f1f2e; --border-light: #2a2a3e;
+            --success: #22c55e; --warning: #f59e0b; --error: #ef4444;
+        }
+        [data-theme="light"] {
+            --bg: #f8f9fc; --bg-secondary: #eef0f5; --bg-card: #ffffff; --bg-hover: #e8ebf0;
+            --text: #1a1a2e; --text-secondary: #5a5a6e; --text-muted: #8a8a9e;
+            --accent: #2563eb; --accent-light: #3b82f6; --accent-glow: rgba(37,99,235,0.15);
+            --border: #d1d5e0; --border-light: #e2e5ee;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text);
+            line-height: 1.6; overflow-x: hidden; transition: background 0.4s, color 0.4s;
+        }
+        .bg-animated {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;
+            overflow: hidden; pointer-events: none;
+        }
+        .bg-animated::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(ellipse at 20% 20%, var(--accent-glow) 0%, transparent 50%),
+                        radial-gradient(ellipse at 80% 80%, rgba(59,130,246,0.08) 0%, transparent 50%);
+            animation: bgFloat 20s ease-in-out infinite;
+        }
+        @keyframes bgFloat {
+            0%,100% { transform: translate(0,0) rotate(0deg); }
+            33% { transform: translate(2%,2%) rotate(1deg); }
+            66% { transform: translate(-1%,1%) rotate(-1deg); }
+        }
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000; padding: 1rem 2rem;
+            background: rgba(10,10,15,0.85); backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border); transition: all 0.4s;
+        }
+        [data-theme="light"] nav { background: rgba(248,249,252,0.9); }
+        .nav-container { max-width: 1400px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-family: 'Space Grotesk', sans-serif; font-size: 1.6rem; font-weight: 700; color: var(--accent); text-decoration: none; }
+        .nav-links { display: flex; gap: 2rem; align-items: center; list-style: none; }
+        .nav-links a { color: var(--text-secondary); text-decoration: none; font-size: 0.9rem; font-weight: 500; transition: color 0.3s; position: relative; }
+        .nav-links a::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px; background: var(--accent); transition: width 0.3s; }
+        .nav-links a:hover { color: var(--text); }
+        .nav-links a:hover::after { width: 100%; }
+        .cart-btn { background: var(--bg-card); border: 1px solid var(--border); color: var(--text); padding: 0.6rem 1.2rem; border-radius: 12px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; transition: all 0.3s; }
+        .cart-btn:hover { border-color: var(--accent); box-shadow: 0 0 15px var(--accent-glow); }
+        .cart-count { background: var(--accent); color: white; font-size: 0.7rem; padding: 0.15rem 0.4rem; border-radius: 50px; font-weight: 700; }
+        .theme-toggle { background: var(--bg-card); border: 1px solid var(--border); color: var(--text); padding: 0.5rem 1rem; border-radius: 50px; cursor: pointer; font-size: 0.85rem; transition: all 0.3s; }
+        .theme-toggle:hover { border-color: var(--accent); }
+        .hero { min-height: 50vh; display: flex; align-items: center; justify-content: center; padding: 8rem 2rem 3rem; text-align: center; }
+        .hero h1 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(2.5rem,5vw,4rem); font-weight: 700; line-height: 1.1; margin-bottom: 1rem; }
+        .hero h1 span { background: linear-gradient(135deg,var(--accent),var(--accent-light)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .hero p { color: var(--text-secondary); font-size: 1.1rem; max-width: 600px; margin: 0 auto; }
+        .shop-section { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+        .section-header { text-align: center; margin-bottom: 3rem; }
+        .section-header h2 { font-family: 'Space Grotesk', sans-serif; font-size: 2.2rem; font-weight: 700; }
+        .section-line { width: 60px; height: 3px; background: linear-gradient(90deg,var(--accent),var(--accent-light)); margin: 1rem auto; border-radius: 2px; }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 2rem; }
+        .product-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; transition: all 0.4s; }
+        .product-card:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: 0 20px 50px var(--accent-glow); }
+        .product-image { width: 100%; height: 240px; background: linear-gradient(135deg,#1e3a5f,#0a0a0f); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+        .product-image img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
+        .product-card:hover .product-image img { transform: scale(1.05); }
+        .product-badge { position: absolute; top: 1rem; right: 1rem; background: var(--accent); color: white; padding: 0.3rem 0.8rem; border-radius: 50px; font-size: 0.75rem; font-weight: 600; }
+        .product-content { padding: 1.5rem; }
+        .product-content h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.3rem; margin-bottom: 0.5rem; }
+        .product-content p { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem; }
+        .variant-selector { margin: 1rem 0; }
+        .variant-selector label { display: block; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 500; }
+        .variant-options { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .variant-btn { padding: 0.4rem 1rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text-secondary); cursor: pointer; font-size: 0.85rem; transition: all 0.3s; }
+        .variant-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+        .variant-btn:hover:not(.active) { border-color: var(--accent); color: var(--text); }
+        .version-selector { margin: 1rem 0; }
+        .version-selector label { display: block; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 500; }
+        .version-options { display: flex; flex-direction: column; gap: 0.5rem; }
+        .version-option { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); cursor: pointer; transition: all 0.3s; }
+        .version-option:hover { border-color: var(--accent); }
+        .version-option input[type="radio"] { width: 18px; height: 18px; accent-color: var(--accent); }
+        .version-option .version-info { flex: 1; }
+        .version-option .version-name { font-weight: 600; font-size: 0.9rem; }
+        .version-option .version-desc { font-size: 0.8rem; color: var(--text-secondary); }
+        .version-option .version-price { font-weight: 700; color: var(--accent); white-space: nowrap; }
+        .add-to-cart-btn { width: 100%; padding: 0.9rem; margin-top: 1rem; background: linear-gradient(135deg,var(--accent),var(--accent-light)); color: white; border: none; border-radius: 12px; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: all 0.3s; }
+        .add-to-cart-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px var(--accent-glow); }
+        .cart-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 2000; opacity: 0; visibility: hidden; transition: all 0.3s; }
+        .cart-overlay.active { opacity: 1; visibility: visible; }
+        .cart-sidebar { position: fixed; top: 0; right: 0; bottom: 0; width: 100%; max-width: 500px; background: var(--bg-card); border-left: 1px solid var(--border); z-index: 2001; transform: translateX(100%); transition: transform 0.4s; display: flex; flex-direction: column; }
+        .cart-sidebar.active { transform: translateX(0); }
+        .cart-header { padding: 1.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .cart-header h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.3rem; }
+        .close-cart { background: none; border: none; color: var(--text); font-size: 1.5rem; cursor: pointer; padding: 0.5rem; }
+        .cart-items { flex: 1; overflow-y: auto; padding: 1rem; }
+        .cart-item { display: flex; gap: 1rem; padding: 1rem; background: var(--bg); border-radius: 12px; margin-bottom: 1rem; border: 1px solid var(--border); }
+        .cart-item-image { width: 80px; height: 80px; border-radius: 10px; object-fit: cover; background: linear-gradient(135deg,#1e3a5f,#0a0a0f); }
+        .cart-item-details { flex: 1; }
+        .cart-item-name { font-weight: 600; margin-bottom: 0.25rem; }
+        .cart-item-variant { font-size: 0.8rem; color: var(--text-secondary); }
+        .cart-item-price { font-weight: 700; color: var(--accent); margin-top: 0.5rem; }
+        .remove-item { background: none; border: none; color: var(--error); cursor: pointer; font-size: 1.2rem; align-self: flex-start; }
+        .cart-footer { padding: 1.5rem; border-top: 1px solid var(--border); }
+        .cart-total { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; font-size: 1.1rem; }
+        .cart-total .total-price { font-weight: 700; color: var(--accent); font-size: 1.3rem; }
+        .promo-section { margin-bottom: 1rem; }
+        .promo-section label { font-size: 0.85rem; color: var(--text-secondary); }
+        .promo-input-group { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+        .promo-input { flex: 1; padding: 0.7rem 1rem; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; }
+        .promo-input:focus { outline: none; border-color: var(--accent); }
+        .promo-btn { padding: 0.7rem 1.2rem; background: var(--bg-hover); color: var(--text); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; font-weight: 600; transition: all 0.3s; }
+        .promo-btn:hover { border-color: var(--accent); }
+        .promo-message { font-size: 0.8rem; margin-top: 0.5rem; }
+        .promo-message.success { color: var(--success); }
+        .promo-message.error { color: var(--error); }
+        .checkout-btn { width: 100%; padding: 1rem; background: linear-gradient(135deg,var(--accent),var(--accent-light)); color: white; border: none; border-radius: 12px; font-weight: 700; font-size: 1rem; cursor: pointer; transition: all 0.3s; }
+        .checkout-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px var(--accent-glow); }
+        .checkout-modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); z-index: 3000; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: all 0.3s; }
+        .checkout-modal.active { opacity: 1; visibility: visible; }
+        .checkout-content { background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 2rem; width: 90%; max-width: 500px; max-height: 90vh; overflow-y: auto; }
+        .checkout-content h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; margin-bottom: 1.5rem; }
+        .form-group { margin-bottom: 1.2rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-size: 0.9rem; font-weight: 500; }
+        .form-group input { width: 100%; padding: 0.8rem 1rem; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; font-size: 0.95rem; }
+        .form-group input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+        .order-summary { background: var(--bg); border-radius: 12px; padding: 1rem; margin: 1.5rem 0; border: 1px solid var(--border); }
+        .order-summary h4 { margin-bottom: 0.75rem; font-size: 1rem; }
+        .summary-row { display: flex; justify-content: space-between; padding: 0.4rem 0; font-size: 0.9rem; color: var(--text-secondary); }
+        .summary-row.total { border-top: 1px solid var(--border); padding-top: 0.75rem; margin-top: 0.5rem; font-weight: 700; color: var(--text); font-size: 1.1rem; }
+        .pay-btn { width: 100%; padding: 1rem; background: linear-gradient(135deg,var(--accent),var(--accent-light)); color: white; border: none; border-radius: 12px; font-weight: 700; font-size: 1rem; cursor: pointer; transition: all 0.3s; margin-top: 1rem; }
+        .pay-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px var(--accent-glow); }
+        .cancel-btn { width: 100%; padding: 0.8rem; margin-top: 0.5rem; background: none; border: none; color: var(--text-secondary); cursor: pointer; }
+        .blik-input { letter-spacing: 8px; font-size: 1.5rem; text-align: center; font-weight: 700; }
+        footer { text-align: center; padding: 3rem 2rem; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 0.85rem; margin-top: 4rem; }
+        footer a { color: var(--accent); text-decoration: none; }
+        .toast { position: fixed; bottom: 2rem; right: 2rem; background: var(--bg-card); border: 1px solid var(--accent); border-radius: 12px; padding: 1rem 1.5rem; color: var(--text); font-weight: 500; z-index: 5000; transform: translateY(100px); opacity: 0; transition: all 0.4s; box-shadow: 0 10px 40px var(--accent-glow); }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s ease; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        @media (max-width: 768px) {
+            .products-grid { grid-template-columns: 1fr; }
+            .nav-links li:not(:last-child) { display: none; }
+            .cart-sidebar { max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animated"></div>
+    <nav>
+        <div class="nav-container">
+            <a href="#" class="logo">Nesqueak1 Shop</a>
+            <ul class="nav-links">
+                <li><a href="#products">Produkty</a></li>
+                <li><a href="#how-it-works">Jak to działa</a></li>
+                <li><a href="regulamin.html">Regulamin</a></li>
+                <li><a href="polityka-prywatnosci.html">Polityka</a></li>
+                <li><button class="theme-toggle" onclick="toggleTheme()">🌙</button></li>
+                <li><button class="cart-btn" onclick="toggleCart()">🛒 <span class="cart-count" id="cartCount">0</span></button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div>
+            <h1>Profesjonalne modele <span>Roblox</span></h1>
+            <p>Autobusy Solaris Urbino i inne modele w najwyższej jakości. Gotowe do użycia w Twojej grze.</p>
+        </div>
+    </section>
+
+    <section class="shop-section" id="products">
+        <div class="section-header reveal">
+            <h2>Nasze Produkty</h2>
+            <div class="section-line"></div>
+            <p>Wybierz model i dostosuj go do swoich potrzeb</p>
+        </div>
+        <div class="products-grid" id="productsGrid"></div>
+    </section>
+
+    <section class="shop-section" id="how-it-works">
+        <div class="section-header reveal">
+            <h2>Jak to działa</h2>
+            <div class="section-line"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:2rem;">
+            <div style="text-align:center;padding:2rem;">
+                <div style="font-size:3rem;margin-bottom:1rem;">1️⃣</div>
+                <h3 style="font-family:'Space Grotesk',sans-serif;margin-bottom:0.5rem;">Wybierz model</h3>
+                <p style="color:var(--text-secondary);">Wybierz autobus, wariant i wersję.</p>
+            </div>
+            <div style="text-align:center;padding:2rem;">
+                <div style="font-size:3rem;margin-bottom:1rem;">2️⃣</div>
+                <h3 style="font-family:'Space Grotesk',sans-serif;margin-bottom:0.5rem;">Zapłać BLIKiem</h3>
+                <p style="color:var(--text-secondary);">Szybka płatność kodem BLIK.</p>
+            </div>
+            <div style="text-align:center;padding:2rem;">
+                <div style="font-size:3rem;margin-bottom:1rem;">3️⃣</div>
+                <h3 style="font-family:'Space Grotesk',sans-serif;margin-bottom:0.5rem;">Pobierz model</h3>
+                <p style="color:var(--text-secondary);">Otrzymasz link do pobrania pliku.</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h3>🛒 Twój koszyk</h3>
+            <button class="close-cart" onclick="toggleCart()">✕</button>
+        </div>
+        <div class="cart-items" id="cartItems"></div>
+        <div class="cart-footer">
+            <div class="promo-section">
+                <label>Kod rabatowy</label>
+                <div class="promo-input-group">
+                    <input type="text" class="promo-input" id="promoCode" placeholder="Wpisz kod...">
+                    <button class="promo-btn" onclick="applyPromo()">Zastosuj</button>
+                </div>
+                <div class="promo-message" id="promoMessage"></div>
+            </div>
+            <div class="cart-total">
+                <span>Razem:</span>
+                <span class="total-price" id="cartTotal">0 zł</span>
+            </div>
+            <button class="checkout-btn" onclick="openCheckout()">Przejdź do płatności</button>
+        </div>
+    </div>
+
+    <div class="checkout-modal" id="checkoutModal">
+        <div class="checkout-content">
+            <h3>📋 Płatność BLIK</h3>
+            <div class="form-group">
+                <label>Email Gmail *</label>
+                <input type="email" id="customerEmail" placeholder="twoj@gmail.com" required>
+            </div>
+            <div class="form-group">
+                <label>Kod BLIK (6 cyfr) *</label>
+                <input type="text" class="blik-input" id="blikCode" placeholder="______" maxlength="6" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'')">
+            </div>
+            <div class="order-summary" id="orderSummary"></div>
+            <button class="pay-btn" onclick="processPayment()">Zapłać i zamów</button>
+            <button class="cancel-btn" onclick="closeCheckout()">Anuluj</button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <footer>
+        <p>© 2026 <strong>Nesqueak1 Shop</strong> | <a href="regulamin.html">Regulamin</a> | <a href="polityka-prywatnosci.html">Polityka prywatności</a> | <a href="admin.html">Admin</a></p>
+    </footer>
+
+    <script>
+        const products = [
+            {
+                id: 'su12', name: 'Solaris Urbino 12 IV',
+                description: 'Autobus miejski 12-metrowy w wielu wariantach',
+                image: 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=600&h=400&fit=crop',
+                variants: [
+                    { id: 'diesel', name: 'Diesel', image: 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=600&h=400&fit=crop', priceMod: 0 },
+                    { id: 'electric', name: 'Electric', image: 'https://images.unsplash.com/photo-1570125909232-eb263c188f7e?w=600&h=400&fit=crop', priceMod: 5 },
+                    { id: 'hydrogen', name: 'Hydrogen', image: 'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=600&h=400&fit=crop', priceMod: 5 }
+                ],
+                versions: [
+                    { id: 'basic', name: 'Podstawowy', desc: 'Sam model, bez systemów', price: 59.99 },
+                    { id: 'systems', name: 'Ze systemami', desc: 'Model ze wszystkimi systemami (bez SRG)', price: 74.99 },
+                    { id: 'mounted', name: 'Z zamontowanymi', desc: 'Model z zamontowanymi systemami (jeśli zakupione osobno)', price: 79.99 },
+                    { id: 'custom', name: 'Na zamówienie', desc: 'Wybrane malowanie, tekstury, tapicerka', price: 89.99 }
+                ]
+            },
+            {
+                id: 'su18', name: 'Solaris Urbino 18 IV',
+                description: 'Autobus miejski 18-metrowy (przegubowy)',
+                image: 'https://images.unsplash.com/photo-1570125909232-eb263c188f7e?w=600&h=400&fit=crop',
+                variants: [
+                    { id: 'diesel', name: 'Diesel', image: 'https://images.unsplash.com/photo-1570125909232-eb263c188f7e?w=600&h=400&fit=crop', priceMod: 0 },
+                    { id: 'electric', name: 'Electric', image: 'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=600&h=400&fit=crop', priceMod: 5 },
+                    { id: 'hydrogen', name: 'Hydrogen', image: 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=600&h=400&fit=crop', priceMod: 5 }
+                ],
+                versions: [
+                    { id: 'basic', name: 'Podstawowy', desc: 'Sam model, bez systemów', price: 74.99 },
+                    { id: 'systems', name: 'Ze systemami', desc: 'Model ze wszystkimi systemami (bez SRG)', price: 89.99 },
+                    { id: 'mounted', name: 'Z zamontowanymi', desc: 'Model z zamontowanymi systemami (jeśli zakupione osobno)', price: 94.99 },
+                    { id: 'custom', name: 'Na zamówienie', desc: 'Wybrane malowanie, tekstury, tapicerka', price: 104.99 }
+                ]
+            },
+            {
+                id: 'srg7000', name: 'SRG 7000p',
+                description: 'System SRG 7000p do autobusów',
+                image: 'https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=600&h=400&fit=crop',
+                variants: [
+                    { id: 'standard', name: 'Standard', image: 'https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=600&h=400&fit=crop', priceMod: 0 }
+                ],
+                versions: [
+                    { id: 'basic', name: 'Podstawowy', desc: 'System SRG 7000p', price: 29.99 }
+                ]
+            }
+        ];
+
+        let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        let appliedPromo = null;
+        const selectedVariants = {};
+        const selectedVersions = {};
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const btn = document.querySelector('.theme-toggle');
+            if (html.getAttribute('data-theme') === 'light') {
+                html.removeAttribute('data-theme'); btn.textContent = '🌙';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                html.setAttribute('data-theme', 'light'); btn.textContent = '☀️';
+                localStorage.setItem('theme', 'light');
+            }
+        }
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'light') { document.documentElement.setAttribute('data-theme', 'light'); document.querySelector('.theme-toggle').textContent = '☀️'; }
+
+        function formatPrice(price) { return price.toFixed(2) + ' zł'; }
+
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = products.map(product => {
+                const defaultVariant = product.variants[0];
+                return `
+                    <div class="product-card reveal">
+                        <div class="product-image">
+                            <img src="${defaultVariant.image}" alt="${product.name}" id="img-${product.id}">
+                            ${product.variants.length > 1 ? `<span class="product-badge">${product.variants.length} warianty</span>` : '<span class="product-badge">Dostępny</span>'}
+                        </div>
+                        <div class="product-content">
+                            <h3>${product.name}</h3>
+                            <p>${product.description}</p>
+                            ${product.variants.length > 1 ? `
+                            <div class="variant-selector">
+                                <label>Wariant</label>
+                                <div class="variant-options">
+                                    ${product.variants.map((v,i) => `<button class="variant-btn ${i===0?'active':''}" onclick="selectVariant('${product.id}','${v.id}',this)">${v.name} ${v.priceMod>0?'+5zł':''}</button>`).join('')}
+                                </div>
+                            </div>` : ''}
+                            <div class="version-selector">
+                                <label>Wersja</label>
+                                <div class="version-options">
+                                    ${product.versions.map((v,i) => `
+                                        <label class="version-option" onclick="selectVersion('${product.id}','${v.id}')">
+                                            <input type="radio" name="version-${product.id}" value="${v.id}" ${i===0?'checked':''}>
+                                            <div class="version-info"><div class="version-name">${v.name}</div><div class="version-desc">${v.desc}</div></div>
+                                            <div class="version-price" id="price-${product.id}-${v.id}">${formatPrice(v.price+(product.variants[0]?.priceMod||0))}</div>
+                                        </label>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            <button class="add-to-cart-btn" onclick="addToCart('${product.id}')">Dodaj do koszyka</button>
+                        </div>
+                    </div>`;
+            }).join('');
+            setTimeout(() => { document.querySelectorAll('.reveal').forEach(el => new IntersectionObserver((entries)=>entries.forEach(e=>e.isIntersecting&&e.target.classList.add('active')),{threshold:0.1}).observe(el)); },100);
+        }
+
+        function selectVariant(productId, variantId, btn) {
+            selectedVariants[productId] = variantId;
+            const card = btn.closest('.product-card');
+            card.querySelectorAll('.variant-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const product = products.find(p => p.id === productId);
+            const variant = product.variants.find(v => v.id === variantId);
+            const img = document.getElementById(`img-${productId}`);
+            if (img && variant) img.src = variant.image;
+            product.versions.forEach(v => {
+                const priceEl = document.getElementById(`price-${productId}-${v.id}`);
+                if (priceEl) priceEl.textContent = formatPrice(v.price + variant.priceMod);
+            });
+        }
+        function selectVersion(productId, versionId) { selectedVersions[productId] = versionId; }
+
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const variantId = selectedVariants[productId] || product.variants[0].id;
+            const versionId = selectedVersions[productId] || product.versions[0].id;
+            const variant = product.variants.find(v => v.id === variantId);
+            const version = product.versions.find(v => v.id === versionId);
+            cart.push({ id: Date.now(), productId, productName: product.name, variantName: variant.name, versionName: version.name, image: variant.image, price: version.price + variant.priceMod });
+            saveCart(); updateCartUI(); showToast('✅ Dodano do koszyka!');
+            delete selectedVariants[productId]; delete selectedVersions[productId];
+        }
+        function removeFromCart(itemId) { cart = cart.filter(i => i.id !== itemId); saveCart(); updateCartUI(); }
+        function saveCart() { localStorage.setItem('cart', JSON.stringify(cart)); }
+        function toggleCart() { document.getElementById('cartOverlay').classList.toggle('active'); document.getElementById('cartSidebar').classList.toggle('active'); }
+
+        function calculateTotal() {
+            let subtotal = cart.reduce((sum, i) => sum + i.price, 0);
+            if (cart.length >= 3) { const cheapest = Math.min(...cart.map(i => i.price)); subtotal -= cheapest; }
+            let discount = 0;
+            if (appliedPromo) {
+                if (appliedPromo.type === 'percent') discount = subtotal * (appliedPromo.value / 100);
+                else if (appliedPromo.type === 'fixed') discount = Math.min(appliedPromo.value, subtotal);
+            }
+            return { subtotal, discount, total: Math.max(0, subtotal - discount) };
+        }
+
+        function updateCartUI() {
+            const count = document.getElementById('cartCount');
+            const items = document.getElementById('cartItems');
+            const total = document.getElementById('cartTotal');
+            count.textContent = cart.length;
+            if (cart.length === 0) { items.innerHTML = '<p style="text-align:center;color:var(--text-secondary);padding:2rem;">Koszyk jest pusty</p>'; total.textContent = formatPrice(0); return; }
+            const { subtotal, discount, total: finalTotal } = calculateTotal();
+            items.innerHTML = cart.map(item => `
+                <div class="cart-item">
+                    <img src="${item.image}" class="cart-item-image" alt="">
+                    <div class="cart-item-details">
+                        <div class="cart-item-name">${item.productName}</div>
+                        <div class="cart-item-variant">${item.variantName} • ${item.versionName}</div>
+                        <div class="cart-item-price">${formatPrice(item.price)}</div>
+                    </div>
+                    <button class="remove-item" onclick="removeFromCart(${item.id})">🗑️</button>
+                </div>`).join('');
+            let totalText = formatPrice(finalTotal);
+            if (discount > 0) totalText = `<span style="text-decoration:line-through;color:var(--text-muted);font-size:0.9rem;">${formatPrice(subtotal)}</span> ${formatPrice(finalTotal)}`;
+            if (cart.length >= 3) totalText += ' <span style="color:var(--success);font-size:0.8rem;">(2+1 gratis!)</span>';
+            total.innerHTML = totalText;
+        }
+
+        function applyPromo() {
+            const code = document.getElementById('promoCode').value.trim().toUpperCase();
+            const msg = document.getElementById('promoMessage');
+            if (!code) { msg.textContent = 'Wpisz kod rabatowy'; msg.className = 'promo-message error'; return; }
+            const codes = JSON.parse(localStorage.getItem('promoCodes') || '[]');
+            const promo = codes.find(c => c.code === code && !c.used);
+            if (promo) { appliedPromo = promo; msg.textContent = `✅ Kod aktywowany! ${promo.type==='percent'?promo.value+'%':promo.value+' zł'} rabatu`; msg.className = 'promo-message success'; updateCartUI(); }
+            else { appliedPromo = null; msg.textContent = '❌ Nieprawidłowy lub wykorzystany kod'; msg.className = 'promo-message error'; updateCartUI(); }
+        }
+
+        function openCheckout() {
+            if (cart.length === 0) { showToast('❌ Koszyk jest pusty!'); return; }
+            toggleCart(); document.getElementById('checkoutModal').classList.add('active'); updateOrderSummary();
+        }
+        function closeCheckout() { document.getElementById('checkoutModal').classList.remove('active'); }
+
+        function updateOrderSummary() {
+            const { subtotal, discount, total } = calculateTotal();
+            document.getElementById('orderSummary').innerHTML = `
+                <h4>Podsumowanie</h4>
+                ${cart.map(item => `<div class="summary-row"><span>${item.productName} (${item.variantName})</span><span>${formatPrice(item.price)}</span></div>`).join('')}
+                ${cart.length >= 3 ? `<div class="summary-row" style="color:var(--success);"><span>Promocja 2+1 gratis</span><span>-${formatPrice(Math.min(...cart.map(i=>i.price)))}</span></div>` : ''}
+                ${appliedPromo ? `<div class="summary-row" style="color:var(--success);"><span>Kod rabatowy (${appliedPromo.code})</span><span>-${formatPrice(discount)}</span></div>` : ''}
+                <div class="summary-row total"><span>Do zapłaty:</span><span>${formatPrice(total)}</span></div>`;
+        }
+
+        function processPayment() {
+            const email = document.getElementById('customerEmail').value.trim();
+            const blik = document.getElementById('blikCode').value.trim();
+            if (!email || !email.includes('@gmail.com')) { showToast('❌ Podaj prawidłowy adres Gmail!'); return; }
+            if (blik.length !== 6) { showToast('❌ Kod BLIK musi mieć 6 cyfr!'); return; }
+
+            const { total } = calculateTotal();
+            const orderId = 'ORD-' + Date.now();
+            const token = 'DL-' + Math.random().toString(36).substring(2,10).toUpperCase();
+
+            const order = {
+                id: orderId, email, items: cart, total, 
+                promoCode: appliedPromo?.code || null,
+                downloadToken: token, createdAt: new Date().toISOString()
+            };
+
+            const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+            orders.push(order);
+            localStorage.setItem('orders', JSON.stringify(orders));
+
+            if (appliedPromo) {
+                const codes = JSON.parse(localStorage.getItem('promoCodes') || '[]');
+                const idx = codes.findIndex(c => c.code === appliedPromo.code);
+                if (idx >= 0) { codes[idx].used = true; localStorage.setItem('promoCodes', JSON.stringify(codes)); }
+            }
+
+            // 10% chance for reward
+            if (Math.random() < 0.1) {
+                const rewards = [{type:'percent',value:5},{type:'percent',value:10},{type:'percent',value:15}];
+                const reward = rewards[Math.floor(Math.random()*rewards.length)];
+                const code = 'NESQ-' + Math.random().toString(36).substring(2,6).toUpperCase() + '-' + Math.random().toString(36).substring(2,6).toUpperCase();
+                const rewardCodes = JSON.parse(localStorage.getItem('promoCodes') || '[]');
+                rewardCodes.push({code, type: reward.type, value: reward.value, used: false, createdAt: new Date().toISOString()});
+                localStorage.setItem('promoCodes', JSON.stringify(rewardCodes));
+                localStorage.setItem('lastReward', JSON.stringify({code, type: reward.type, value: reward.value}));
+            } else {
+                localStorage.removeItem('lastReward');
+            }
+
+            cart = []; saveCart(); updateCartUI(); closeCheckout();
+            window.location.href = 'success.html?order=' + orderId + '&token=' + token;
+        }
+
+        function showToast(message) { const toast = document.getElementById('toast'); toast.textContent = message; toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 3000); }
+        renderProducts(); updateCartUI();
+    </script>
+</body>
+</html>
